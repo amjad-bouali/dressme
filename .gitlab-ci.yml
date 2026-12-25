@@ -1,0 +1,56 @@
+image: ghcr.io/cirruslabs/flutter:3.41.5
+
+stages:
+  - test
+  - build
+
+cache:
+  paths:
+    - dressing_app/.dart_tool/
+    - dressing_app/build/
+
+test_app:
+  stage: test
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - cd dressing_app
+    - flutter pub get
+    - flutter analyze --no-fatal-infos --no-fatal-warnings
+    - flutter test
+  only:
+    - main
+    - release
+    - dev
+
+build_prerelease_apk:
+  stage: build
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - cd dressing_app
+    - flutter pub get
+    - flutter clean
+    - flutter build apk --release --no-pub
+  artifacts:
+    paths:
+      - dressing_app/build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 30 days
+  only:
+    - release
+
+build_release_apk:
+  stage: build
+  tags:
+    - saas-linux-large-amd64
+  script:
+    - cd dressing_app
+    - flutter pub get
+    - flutter clean
+    - flutter build apk --release
+  artifacts:
+    paths:
+      - dressing_app/build/app/outputs/flutter-apk/app-release.apk
+    expire_in: 30 days
+  only:
+    - main
